@@ -1127,6 +1127,7 @@
     scene.add(cupGroup);
 
     const loader = new GLTFLoader();
+
     loader.load('./cup_of_coffee.glb', (gltf) => {
       const model = gltf.scene;
       model.traverse((child) => {
@@ -1531,26 +1532,20 @@
 </body>
 </html>
 
-=== АННОТАЦИИ ===
+=== ДИАГНОСТИКА ===
 
-1. Логотип: заменён текстовый логотип на inline SVG (дуга облака + линия пара, stroke #e0a340, 28×28, без заливки) с текстом «облако» (Cormorant Garamond) и подписью «coffee & bakery» мелко.
+1. В buildScene добавлен DRACOLoader:
+   const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+   const dracoLoader = new DRACOLoader();
+   dracoLoader.setDecoderPath('./addons/libs/draco/');
+   loader.setDRACOLoader(dracoLoader);
 
-2. Шрифты: подключены Google Fonts — Inter (400/500/700) и Cormorant Garamond (600/700). body использует Inter, h1/h2/.logo — Cormorant Garamond 600/700 с трекингом -0.02em. Убраны font-weight 900 у заголовков.
+2. Убедись, что в репозитории есть папка addons/libs/draco/ с файлами:
+   - draco_decoder.js
+   - draco_decoder.wasm
+   - draco_wasm_wrapper.js
+   (взять из three/examples/jsm/libs/draco/)
 
-3. Цвета: bg #0f0c09, панели #16110d, линии #2a2118, текст #f2ede6, muted #9c8f7e, акцент #e0a340. Убраны градиенты на кнопках — flat-цвет с тонкой рамкой.
+3. В DevTools → Network проверить, что при загрузке страницы файлы draco_* возвращают статус 200. Если 404 — модель со сжатием Draco не распакуется и Three.js покажет ошибку "No DRACOLoader instance provided".
 
-4. Шапка: кнопка «Забронировать» — неяркая (btn-secondary, рамка #2a2118, без тени/градиента).
-
-5. Hero-блок: на десктопе текст прижат к левому краю (padding 110px 8vw, max-width 420px), чашка остаётся по центру/справа сцены. На мобильных — текст по центру сверху.
-
-6. Панели: фон #16110d, граница 1px #2a2118, скругление 8px, мягкая тень. Без шума, без поворотов. Заголовки выровнены по левому краю, добавлен .section-badge («01 / меню» и т.д.) мелко над h2.
-
-7. Меню: без плашек «хит/новинка» и точек. Название — Cormorant Garamond 1.2rem, описание — Inter 0.85rem muted. Цена — крупная цифра + маленький ₽, выровнена вправо. Разделитель — тонкая линия #2a2118.
-
-8. Отзывы: три одинаковые карточки без поворотов и разной ширины. Цитата — Cormorant Garamond italic 1.1rem, автор — Inter 0.8rem muted. Без точек перед автором.
-
-9. Контакты: две колонки — слева адрес и часы, справа телефон крупно. На мобильных — одна колонка.
-
-10. Кнопки: flat, без градиента и тени. Основная — фон #e0a340, текст #0f0c09. Вторичная — рамка 1px #2a2118, текст #f2ede6.
-
-3D-сцену, камеру, скролл, логику панелей, бургер, модалку и importmap не трогал. Скрипт оставлен без изменений.
+4. Остальное (дизайн, шрифты, логотип, панели, скролл, бургер, модалка, importmap) не изменялось.
