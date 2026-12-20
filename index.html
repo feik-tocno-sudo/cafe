@@ -9,20 +9,20 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    "three": "./three.module.js",
+    "three/addons/": "./addons/"
   }
 }
 </script>
 <style>
   :root {
-    --bg: #0a0a0a;
-    --panel: rgba(18, 18, 18, 0.85);
+    --bg: #120e0a;
+    --panel: rgba(28, 22, 17, 0.88);
     --accent: #f5a623;
-    --accent-hover: #e09215;
+    --accent-hover: #d98612;
     --text: #ffffff;
-    --muted: #9aa0a6;
-    --line: #222222;
+    --muted: #b8a894;
+    --line: #3a2e22;
   }
 
   *, *::before, *::after {
@@ -115,11 +115,15 @@
   .btn:active { transform: scale(0.97); }
 
   .btn-accent {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
     color: #000000;
+    box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
   }
 
-  .btn-accent:hover { background: var(--accent-hover); }
+  .btn-accent:hover {
+    background: linear-gradient(135deg, var(--accent-hover), var(--accent));
+    box-shadow: 0 6px 16px rgba(245, 166, 35, 0.45);
+  }
 
   .btn-ghost {
     background: transparent;
@@ -183,6 +187,15 @@
     #nav a { font-size: 1.15rem; color: var(--text); }
   }
 
+  @media (max-width: 767px) {
+    .hero-intro {
+      justify-content: flex-end;
+      padding-bottom: 140px;
+    }
+    .hero-intro h1 { font-size: 1.5rem; }
+    .hero-intro p { font-size: 1rem; }
+  }
+
   /* == Герой-сцены с CSS-свечением == */
   #hero-canvas {
     position: fixed;
@@ -190,7 +203,7 @@
     width: 100%;
     height: 100vh;
     z-index: 1;
-    background: radial-gradient(circle at 50% 50%, rgba(245, 166, 35, 0.12), transparent 60%), radial-gradient(circle at 30% 30%, rgba(245, 166, 35, 0.18), transparent 50%);
+    background: radial-gradient(circle at 50% 40%, rgba(245, 166, 35, 0.16), transparent 55%), radial-gradient(circle at 20% 80%, rgba(180, 110, 50, 0.12), transparent 50%), #0e0b08;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -202,6 +215,38 @@
     width: 100%;
     height: 100%;
     display: block;
+  }
+
+  /* Вводный блок поверх сцены: сразу ясно, что это кофейня «Облако» */
+  .hero-intro {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+    pointer-events: none;
+  }
+
+  .hero-intro h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .hero-intro p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .hero-intro .btn {
+    pointer-events: auto;
   }
 
   /* ===== CSS-чашка — fallback ===== */
@@ -303,6 +348,19 @@
     margin-bottom: 18px;
     letter-spacing: -0.01em;
     text-align: center;
+    position: relative;
+  }
+
+  .overlay-panel h2::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
   }
 
   /* Меню */
@@ -337,10 +395,13 @@
   }
 
   .menu-item .price {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     font-weight: 900;
     color: var(--accent);
     white-space: nowrap;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(245, 166, 35, 0.12);
   }
 
   /* Отзывы */
@@ -546,6 +607,14 @@
 
 <div id="hero-canvas" aria-label="3D-сцена чашки кофе">
   <canvas class="hero-gl"></canvas>
+  <div class="hero-intro" id="hero-intro">
+    <h1>Кафе «Облако»</h1>
+    <p>Кофе как облако · Москва</p>
+    <div class="hero-actions" style="display:flex;gap:12px;margin-top:14px;">
+      <button class="btn btn-accent" data-scroll="0.35">Смотреть меню</button>
+      <button class="btn btn-ghost" data-scroll="0.35">Цены</button>
+    </div>
+  </div>
   <div class="cup-fallback" id="cup-fallback">
     <div class="cup-css"></div>
     <div class="steam-css">
@@ -748,6 +817,15 @@
         scrollToProgress(p);
         nav.classList.remove('open');
         burger.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* Кнопки вводного блока hero — плавная прокрутка к панели меню (цены там же). */
+    document.querySelectorAll('#hero-intro [data-scroll]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const p = parseFloat(btn.getAttribute('data-scroll'));
+        scrollToProgress(p);
       });
     });
 
@@ -989,19 +1067,13 @@
     cup.castShadow = true;
     cup.position.y = 0;
 
-    /* Ручка чашки — более толстая дуга с утолщением у основания. */
+    /* Ручка чашки — одна цельная дуга торуса, примыкающая к стенке корпуса. */
     const handle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.30, 0.07, 16, 32, Math.PI * 1.1),
+      new THREE.TorusGeometry(0.32, 0.065, 16, 32, Math.PI * 1.05),
       cupMaterial
     );
-    handle.position.set(1.0, 0.80, 0);
+    handle.position.set(1.0, 0.82, 0);
     handle.rotation.z = -Math.PI / 2;
-    const handleBase = new THREE.Mesh(
-      new THREE.TorusGeometry(0.10, 0.08, 12, 16, Math.PI * 0.5),
-      cupMaterial
-    );
-    handleBase.position.set(1.28, 0.80, 0);
-    handleBase.rotation.z = -Math.PI / 2;
 
     /* Жидкость внутри чашки — поверхность с мениском. */
     const liquidGeo = new THREE.CircleGeometry(0.86, 32);
@@ -1045,7 +1117,6 @@
     const cupGroup = new THREE.Group();
     cupGroup.add(cup);
     cupGroup.add(handle);
-    cupGroup.add(handleBase);
     cupGroup.add(liquid);
     cupGroup.add(cream);
     scene.add(cupGroup);
@@ -1255,24 +1326,39 @@
     const currentCamPos = new THREE.Vector3(0, 2.2, 4.6);
     const targetCamPos = new THREE.Vector3();
     const lookTarget = new THREE.Vector3(0, 1.1, 0);
-    const lerpFactor = 0.08;
+    const lerpFactor = 0.12;
 
     let frameId;
+    let lastTime = 0;
+    let smoothT = 0;
 
     function animate(time = 0) {
       frameId = requestAnimationFrame(animate);
 
       const t = getScrollProgress();
 
-      /* Обновляем HTML-панели синхронно со скроллом. */
+      /* Сглаженный прогресс для камеры и объекта — убирает рывки при быстром скролле. */
+      smoothT += (t - smoothT) * (isMobile ? 0.06 : 0.08);
+
+      /* Обновляем HTML-панели по сырому progress, чтобы появлялись точно ко времени скролла. */
       applyOverlay(overlayMenu, t);
       applyOverlay(overlayReviews, t);
       applyOverlay(overlayContacts, t);
 
-      /* Камера по дуге: приближение, облёт сбоку, отъезд. */
-      const angle = t * Math.PI * 1.5;
-      const radius = 4.6 - 3.0 * Math.sin(t * Math.PI);
-      const height = 2.2 + 0.6 * Math.sin(t * Math.PI * 1.5);
+      /* Вводный блок hero: виден до t = 0.25, плавно гаснет к t = 0.30. */
+      const heroFade = t < 0.25 ? 1 : Math.max(0, 1 - (t - 0.25) / 0.05);
+      const heroEl = document.getElementById('hero-intro');
+      if (heroEl) {
+        heroEl.style.opacity = String(heroFade);
+        heroEl.style.transform = `translateY(${(1 - heroFade) * 12}px)`;
+        heroEl.style.pointerEvents = heroFade > 0.01 ? 'auto' : 'none';
+      }
+
+      /* Камера по дуге со сглаживанием и easing. */
+      const ease = smoothT < 0.5 ? 4 * Math.pow(smoothT, 3) : 1 - Math.pow(-2 * smoothT + 2, 3) / 2;
+      const angle = ease * Math.PI * 1.5;
+      const radius = 4.6 - 2.5 * Math.sin(ease * Math.PI);
+      const height = 2.2 + 0.4 * Math.sin(ease * Math.PI * 1.5);
 
       targetCamPos.set(
         radius * Math.sin(angle),
@@ -1280,14 +1366,19 @@
         radius * Math.cos(angle)
       );
 
-      currentCamPos.lerp(targetCamPos, lerpFactor);
+      /* Lerp, зависящий от времени: стабильно на любом FPS, мягче на мобильных. */
+      const dt = Math.min(0.05, (time - lastTime) / 1000);
+      lastTime = time;
+      let alpha = 1 - Math.pow(1 - lerpFactor, dt * 60);
+      if (isMobile) alpha *= 0.85;
+      currentCamPos.lerp(targetCamPos, alpha);
       camera.position.copy(currentCamPos);
       camera.lookAt(lookTarget);
 
-      /* Чашка вращается и деформируется под скролл. */
-      cupGroup.rotation.y = t * Math.PI * 2;
-      cupGroup.rotation.x = Math.sin(t * Math.PI) * 0.15;
-      cupGroup.rotation.z = Math.cos(t * Math.PI * 1.5) * 0.1;
+      /* Чашка вращается и деформируется под сглаженным скроллом. */
+      cupGroup.rotation.y = smoothT * Math.PI * 2;
+      cupGroup.rotation.x = Math.sin(smoothT * Math.PI) * 0.15;
+      cupGroup.rotation.z = Math.cos(smoothT * Math.PI * 1.5) * 0.1;
 
       /* Пар-плоскости поднимаются и зацикливаются (billboard к камере). */
       if (!isMobile) {
@@ -1307,11 +1398,11 @@
         }
       }
 
-      /* Смещение чашки по X в зависимости от progress скролла, чтобы не перекрывать панели. */
+      /* Смещение чашки по X в зависимости от сглаженного progress, чтобы не перекрывать панели. */
       let targetX = 0;
-      if (t < 0.25) targetX = 0;
-      else if (t >= 0.30 && t < 0.50) targetX = -1.1;
-      else if (t >= 0.60 && t < 0.80) targetX = 1.1;
+      if (smoothT < 0.25) targetX = 0;
+      else if (smoothT >= 0.30 && smoothT < 0.50) targetX = -1.1;
+      else if (smoothT >= 0.60 && smoothT < 0.80) targetX = 1.1;
       cupGroup.position.x += (targetX - cupGroup.position.x) * 0.12;
 
       /* Уменьшение масштаба чашки в конце скролла (контакты). */
