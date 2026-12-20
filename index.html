@@ -1029,9 +1029,12 @@
                 mat.emissiveIntensity = 0.3;
               }
               if (mat.map) {
-                mat.color = new THREE.Color(0xe8dcc5);
+                mat.color = new THREE.Color(0xc9b393);
                 mat.roughness = 0.6;
                 mat.metalness = 0.0;
+                mat.emissive = new THREE.Color(0x221100);
+                mat.emissiveIntensity = 0.2;
+                mat.needsUpdate = true;
               } else {
                 mat.color = new THREE.Color(0xf2e8d5);
                 mat.roughness = 0.5;
@@ -1121,10 +1124,10 @@
     const steamTex = new THREE.CanvasTexture(steamCanvas);
 
     const steamPlanes = [];
-    const steamCountDesktop = 16;
+    const steamCountDesktop = 20;
     if (!isMobile) {
       for (let i = 0; i < steamCountDesktop; i++) {
-        const geo = new THREE.PlaneGeometry(0.35, 0.45);
+        const geo = new THREE.PlaneGeometry(0.45, 0.6);
         const mat = new THREE.MeshBasicMaterial({
           map: steamTex,
           transparent: true,
@@ -1144,7 +1147,7 @@
           mat,
           baseX: (Math.random() - 0.5) * 0.1,
           baseZ: (Math.random() - 0.5) * 0.1,
-          speed: 0.02 + Math.random() * 0.015,
+          speed: 0.012 + Math.random() * 0.008,
           life: Math.random() * 6.28
         });
       }
