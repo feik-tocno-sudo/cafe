@@ -323,21 +323,14 @@
     display: flex;
   }
 
-  .cup-css {
+  .cup-svg {
     width: 92px;
     height: 124px;
-    background: var(--accent);
-    border-radius: 8px 8px 4px 4px;
-    position: relative;
+    display: block;
   }
 
-  .cup-css::after {
-    content: '';
-    position: absolute;
-    inset: 7px;
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), transparent 60%);
-    border-radius: 6px 6px 2px 2px;
-    pointer-events: none;
+  .cup-css {
+    display: none;
   }
 
   .steam-css {
@@ -734,7 +727,10 @@
     </div>
   </div>
   <div class="cup-fallback" id="cup-fallback">
-    <div class="cup-css"></div>
+    <svg class="cup-svg" width="92" height="124" viewBox="0 0 92 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23 45 C23 30 30 20 44 20 C58 20 65 30 65 45" stroke="#e0a340" stroke-width="2" stroke-linecap="round"/>
+      <line x1="44" y1="20" x2="44" y2="12" stroke="#e0a340" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
     <div class="steam-css">
       <span></span><span></span><span></span>
     </div>
@@ -898,23 +894,23 @@
   async function init() {
     if (prefersReduced) {
       showFallback();
-    } else {
-      try {
-        const THREE = await import('three');
-        const canvas = document.createElement('canvas');
-        canvas.className = 'hero-gl';
+      return;
+    }
+    try {
+      const THREE = await import('three');
+      const canvas = document.createElement('canvas');
+      canvas.className = 'hero-gl';
 
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-        if (!gl) {
-          throw new Error('WebGL контекст не получен');
-        }
-
-        wrapper.appendChild(canvas);
-        await buildScene(THREE, canvas);
-      } catch (err) {
-        console.error('Не удалось инициализировать Three.js:', err);
-        showFallback();
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (!gl) {
+        throw new Error('WebGL контекст не получен');
       }
+
+      wrapper.appendChild(canvas);
+      await buildScene(THREE, canvas);
+    } catch (err) {
+      console.error('Не удалось инициализировать Three.js:', err);
+      showFallback();
     }
 
     setupUI();
@@ -1282,7 +1278,7 @@
     /* Пар — частицы Points (только на мобильных) */
     let steamGeo, steamMat, steam, steamCount, speeds, baseX, baseZ;
     if (isMobile) {
-      steamCount = 10;
+      steamCount = 6;
       steamGeo = new THREE.BufferGeometry();
       const positions = new Float32Array(steamCount * 3);
       speeds = [];
