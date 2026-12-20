@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Облако — крафтовая кофейня</title>
+<meta name="description" content="Крафтовая кофейня «Облако». Уют, кофе и выпечка в центре Москвы.">
+<meta name="theme-color" content="#0f0c09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three.module.js",
+    "three/addons/": "./addons/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #0f0c09;
+    --panel: #16110d;
+    --line: #2a2118;
+    --accent: #e0a340;
+    --accent-hover: #d9b37f;
+    --text: #f2ede6;
+    --muted: #9c8f7e;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    height: 300vh;
+    width: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1,
+  h2,
+  .logo-text {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* ===== Шапка ===== */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(15, 12, 9, 0.85);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .logo svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+
+  .logo-text {
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .nav {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .nav a {
+    font-size: 0.95rem;
+    color: var(--muted);
+    transition: color 0.2s ease;
+    font-family: "Inter", sans-serif;
+  }
+
+  .nav a:hover {
+    color: var(--text);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* ===== Кнопки — плоские, без градиентов и теней ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-block {
+    width: 100%;
+    min-height: 48px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .btn-block:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  /* ===== Бургер (мобильные) ===== */
+  .burger {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 28px;
+    height: 20px;
+    padding: 0;
+  }
+
+  .burger span {
+    display: block;
+    height: 2px;
+    background: var(--text);
+    border-radius: 1px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  @media (max-width: 767px) {
+    .nav {
+      display: none;
+    }
+    .burger {
+      display: flex;
+    }
+    #nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #0f0c09;
+      border-bottom: 1px solid var(--line);
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 20px;
+      align-items: flex-start;
+    }
+    #nav.open {
+      display: flex;
+    }
+    #nav a {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+  }
+
+  /* == Герой-сцены с CSS-свечением == */
+  #hero-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 1;
+    background: radial-gradient(circle at 50% 40%, rgba(224, 163, 64, 0.12), transparent 55%), #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas.hero-gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Вводный блок поверх сцены — текст слева на десктопе */
+  .hero-intro {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    padding: 110px 8vw 0;
+    pointer-events: none;
+    text-align: left;
+  }
+
+  .hero-intro h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+    color: var(--text);
+    max-width: 420px;
+  }
+
+  .hero-intro p {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 24px;
+    max-width: 420px;
+  }
+
+  .hero-intro .btn {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 767px) {
+    .hero-intro {
+      padding: 90px 20px 0;
+      align-items: center;
+      text-align: center;
+    }
+    .hero-intro h1 {
+      font-size: 1.6rem;
+      max-width: none;
+    }
+    .hero-intro p {
+      font-size: 0.95rem;
+      max-width: none;
+    }
+  }
+
+  /* ===== CSS-чашка — fallback ===== */
+  .cup-fallback {
+    position: absolute;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .cup-fallback.visible {
+    display: flex;
+  }
+
+  .cup-svg {
+    width: 92px;
+    height: 124px;
+    display: block;
+  }
+
+  .cup-css {
+    display: none;
+  }
+
+  .steam-css {
+    display: flex;
+    gap: 7px;
+  }
+
+  .steam-css span {
+    display: block;
+    width: 14px;
+    height: 26px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, transparent 70%);
+    border-radius: 50%;
+    opacity: 0;
+    animation: steam-rise 2.2s ease-in-out infinite;
+  }
+
+  .steam-css span:nth-child(2) {
+    animation-delay: 0.7s;
+    width: 16px;
+    height: 30px;
+  }
+
+  .steam-css span:nth-child(3) {
+    animation-delay: 1.4s;
+    width: 12px;
+    height: 22px;
+  }
+
+  @keyframes steam-rise {
+    0% {
+      transform: translateY(0) scale(1);
+      opacity: 0;
+    }
+    45% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translateY(-44px) scale(1.5);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .steam-css span {
+      animation: none;
+    }
+  }
+
+  /* ===== HTML-панели поверх сцены — без шума и поворотов ===== */
+  .overlay-panel {
+    position: fixed;
+    left: 50%;
+    bottom: 70px;
+    transform: translateX(-50%) translateY(40px);
+    opacity: 0;
+    max-width: 560px;
+    width: 92%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .panel-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 32px 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .section-badge {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: "Inter", sans-serif;
+    margin-bottom: 6px;
+  }
+
+  .overlay-panel h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0 0 24px;
+    letter-spacing: -0.02em;
+    text-align: left;
+    color: var(--text);
+  }
+
+  /* Меню */
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .menu-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .menu-item .name {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .menu-item .desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .menu-item .price {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .menu-item .price .currency {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: 2px;
+    margin-bottom: 2px;
+  }
+
+  /* Отзывы — без поворотов, одинаковая ширина */
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .review-card {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.7;
+    padding: 20px 24px;
+    background: #0f0c09;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .review-card p {
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .review-card .author {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: "Inter", sans-serif;
+  }
+
+  /* Контакты — две колонки */
+  .contacts-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 10px;
+  }
+
+  .contact-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .contact-phone {
+    text-align: right;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+  .contact-item .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    font-family: "Inter", sans-serif;
+  }
+
+  .contact-item .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .contact-item .value a {
+    color: var(--text);
+  }
+
+  .contact-item .value a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .contacts-list {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .contact-phone {
+      text-align: left;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+  }
+
+  /* ===== Модальное окно брони ===== */
+  .modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .modal {
+    border: none;
+    border-radius: 8px;
+    padding: 0;
+    max-width: 460px;
+    width: 92%;
+    max-height: 90vh;
+    overflow: auto;
+    background: var(--panel);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .modal h2 {
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+    letter-spacing: -0.02em;
+  }
+
+  .modal p.subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .form-group label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-family: "Inter", sans-serif;
+  }
+
+  .form-group input {
+    background: #0a0a0a;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-family: "Inter", sans-serif;
+    min-height: 44px;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .form-group input.invalid {
+    border-color: var(--accent);
+  }
+
+  .error {
+    color: #ff6b6b;
+    font-size: 0.8rem;
+    min-height: 1.15em;
+  }
+
+  /* ===== Футер ===== */
+  .footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    pointer-events: none;
+    border-top: 1px solid var(--line);
+    padding: 16px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-family: "Inter", sans-serif;
+    background: rgba(15, 12, 9, 0.85);
+  }
+
+  @media (max-width: 479px) {
+    .overlay-panel {
+      bottom: 50px;
+      width: 94%;
+    }
+    .panel-card {
+      padding: 22px 18px;
+    }
+    .modal {
+      width: 94%;
+      margin: 12px;
+    }
+    .hero-intro {
+      padding: 70px 20px 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="header" id="header">
+  <div class="header-inner">
+    <a class="logo" href="#" aria-label="Логотип кафе Облако">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 14 C8 10 12 7 18 7 C24 7 26 10 26 14" stroke="#e0a340" stroke-width="2" stroke-linecap="round"/>
+        <line x1="18" y1="7" x2="18" y2="4" stroke="#e0a340" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-text">облако</span>
+      <span class="logo-sub">coffee & bakery</span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#" data-scroll="0.35">Меню</a>
+      <a href="#" data-scroll="0.70">Отзывы</a>
+      <a href="#" data-scroll="0.95">Контакты</a>
+    </nav>
+    <div class="actions">
+      <button class="btn btn-secondary" data-booking>Забронировать</button>
+      <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="hero-canvas" aria-label="3D-сцена чашки кофе">
+  <canvas class="hero-gl"></canvas>
+  <div class="hero-intro" id="hero-intro">
+    <h1>Кафе «Облако»</h1>
+    <p>Кофе как облако · Москва</p>
+    <div class="hero-actions" style="display:flex;gap:12px;margin-top:14px;">
+      <button class="btn btn-primary" data-scroll="0.35">Смотреть меню</button>
+    </div>
+  </div>
+  <div class="cup-fallback" id="cup-fallback">
+    <svg class="cup-svg" width="92" height="124" viewBox="0 0 92 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23 45 C23 30 30 20 44 20 C58 20 65 30 65 45" stroke="#e0a340" stroke-width="2" stroke-linecap="round"/>
+      <line x1="44" y1="20" x2="44" y2="12" stroke="#e0a340" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div class="steam-css">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<!-- HTML-панели, появляются поверх 3D-сцены по ходу скролла -->
+<div class="overlay-panel" id="overlay-menu">
+  <div class="panel-card">
+    <div class="section-badge">01 / меню</div>
+    <h2>Меню</h2>
+    <div class="menu-list">
+      <div class="menu-item">
+        <div class="menu-info">
+          <div class="name">Эспрессо</div>
+          <div class="desc">Крепкий, насыщенный, классический.</div>
+        </div>
+        <div class="price"><span>180</span><span class="currency">₽</span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-info">
+          <div class="name">Американо</div>
+          <div class="desc">Мягкий эспрессо с горячей водой.</div>
+        </div>
+        <div class="price"><span>200</span><span class="currency">₽</span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-info">
+          <div class="name">Капучино</div>
+          <div class="desc">Эспрессо с густой молочной пеной.</div>
+        </div>
+        <div class="price"><span>240</span><span class="currency">₽</span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-info">
+          <div class="name">Латте</div>
+          <div class="desc">Нежный молочный кофе с лёгкой пенкой.</div>
+        </div>
+        <div class="price"><span>260</span><span class="currency">₽</span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-info">
+          <div class="name">Раф</div>
+          <div class="desc">Сливочный коктейльный кофе.</div>
+        </div>
+        <div class="price"><span>280</span><span class="currency">₽</span></div>
+      </div>
+      <div class="menu-item">
+        <div class="menu-info">
+          <div class="name">Матча</div>
+          <div class="desc">Зелёный чай с тёплым молоком.</div>
+        </div>
+        <div class="price"><span>260</span><span class="currency">₽</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-panel" id="overlay-reviews">
+  <div class="panel-card">
+    <div class="section-badge">02 / отзывы</div>
+    <h2>Отзывы</h2>
+    <div class="review-list">
+      <div class="review-card">
+        <p>«Лучший раф в городе. Пьётся как настоящее облако.»</p>
+        <div class="author">Мария, Москва</div>
+      </div>
+      <div class="review-card">
+        <p>«Капучино с идеальной пеной, и атмосфера очень уютная.»</p>
+        <div class="author">Алексей, Москва</div>
+      </div>
+      <div class="review-card">
+        <p>«Заходим по утрам за чашкой кофе и хорошим настроением.»</p>
+        <div class="author">Ольга, Москва</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay-panel" id="overlay-contacts">
+  <div class="panel-card">
+    <div class="section-badge">03 / контакты</div>
+    <h2>Контакты</h2>
+    <div class="contacts-list">
+      <div class="contact-col">
+        <div class="contact-item">
+          <span class="label">Адрес</span>
+          <span class="value">Москва, улица Зерновая, 5</span>
+        </div>
+        <div class="contact-item">
+          <span class="label">Часы работы</span>
+          <span class="value">Ежедневно 8:00 — 22:00</span>
+        </div>
+      </div>
+      <div class="contact-col contact-phone">
+        <div class="contact-item">
+          <span class="label">Телефон</span>
+          <span class="value"><a href="tel:+74951234567">+7 495 123-45-67</a></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  © 2026 Кафе «Облако». Все права защищены.
+</footer>
+
+<dialog class="modal" id="booking-modal">
+  <button class="modal-close" id="modal-close" aria-label="Закрыть окно бронирования">×</button>
+  <div class="modal-content">
+    <div id="booking-form-section">
+      <h2>Бронь столика</h2>
+      <p class="subtitle">Заполните форму — мы подтвердим заказ по телефону.</p>
+      <form id="booking-form" novalidate>
+        <div class="form-group">
+          <label for="booking-name">Имя и фамилия</label>
+          <input type="text" id="booking-name" name="name" placeholder="Иван Иванов" maxlength="60" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label for="booking-phone">Телефон</label>
+          <input type="tel" id="booking-phone" name="phone" placeholder="+7 999 123-45-67" maxlength="30" required>
+        </div>
+        <div class="form-group">
+          <label for="booking-when">Дата и время</label>
+          <input type="datetime-local" id="booking-when" name="when" required>
+        </div>
+        <div class="form-group">
+          <label for="booking-guests">Количество гостей</label>
+          <input type="number" id="booking-guests" name="guests" min="1" max="10" value="2" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Забронировать</button>
+      </form>
+    </div>
+    <div id="booking-success" hidden>
+      <h2>Спасибо!</h2>
+      <p class="subtitle">Ваш стол забронирован. Мы свяжемся с вами по телефону.</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* Кафе «Облако». 3D-сцена керамической чашки кофе на Three.js, управляемая скроллом. */
+
+(function () {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = window.innerWidth < 768;
+
+  const wrapper = document.getElementById('hero-canvas');
+  const fallback = document.getElementById('cup-fallback');
+
+  const overlayMenu = document.getElementById('overlay-menu');
+  const overlayReviews = document.getElementById('overlay-reviews');
+  const overlayContacts = document.getElementById('overlay-contacts');
+
+  function showFallback() {
+    /* Three.js не загрузился, WebGL недоступен или анимации отключены пользователем — статичный CSS-блок. */
+    fallback.classList.add('visible');
+  }
+
+  async function init() {
+    if (prefersReduced) {
+      showFallback();
+      return;
+    }
+    try {
+      const THREE = await import('three');
+      const canvas = document.createElement('canvas');
+      canvas.className = 'hero-gl';
+
+      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (!gl) {
+        throw new Error('WebGL контекст не получен');
+      }
+
+      wrapper.appendChild(canvas);
+      await buildScene(THREE, canvas);
+    } catch (err) {
+      console.error('Не удалось инициализировать Three.js:', err);
+      showFallback();
+    }
+
+    setupUI();
+  }
+
+  function scrollToProgress(p) {
+    const maxScroll = document.body.scrollHeight - window.innerHeight;
+    if (maxScroll <= 0) return;
+    window.scrollTo({ top: p * maxScroll, behavior: 'smooth' });
+  }
+
+  function setupUI() {
+    const burger = document.getElementById('burger');
+    const nav = document.getElementById('nav');
+
+    burger.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    nav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const p = parseFloat(link.getAttribute('data-scroll'));
+        scrollToProgress(p);
+        nav.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* Кнопки вводного блока hero — плавная прокрутка к панели меню (цены там же). */
+    document.querySelectorAll('#hero-intro [data-scroll]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const p = parseFloat(btn.getAttribute('data-scroll'));
+        scrollToProgress(p);
+      });
+    });
+
+    const modal = document.getElementById('booking-modal');
+    const modalClose = document.getElementById('modal-close');
+    const openButtons = document.querySelectorAll('[data-booking]');
+    const form = document.getElementById('booking-form');
+    const formSection = document.getElementById('booking-form-section');
+    const successSection = document.getElementById('booking-success');
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('booking-when').min = now.toISOString().slice(0, 16);
+
+    function openModal() { modal.showModal(); }
+    function closeModal() {
+      modal.close();
+      form.reset();
+      formSection.hidden = false;
+      successSection.hidden = true;
+      clearErrors();
+    }
+
+    openButtons.forEach((btn) => btn.addEventListener('click', openModal));
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.open) closeModal();
+    });
+
+    function showError(input, message) {
+      input.classList.add('invalid');
+      const errorId = input.id + '-error';
+      let error = document.getElementById(errorId);
+      if (!error) {
+        error = document.createElement('p');
+        error.id = errorId;
+        error.className = 'error';
+        input.parentNode.appendChild(error);
+      }
+      error.textContent = message;
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.error').forEach((el) => el.remove());
+      document.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const name = form.elements.name.value.trim();
+      const phone = form.elements.phone.value.trim();
+      const when = form.elements.when.value;
+      const guests = Number(form.elements.guests.value);
+
+      let valid = true;
+
+      if (name.length < 2) {
+        showError(form.elements.name, 'Имя должно содержать минимум 2 буквы.');
+        valid = false;
+      }
+      const phoneDigits = phone.replace(/\D/g, '');
+      if (phoneDigits.length < 10) {
+        showError(form.elements.phone, 'Укажите корректный номер телефона.');
+        valid = false;
+      }
+      if (!when) {
+        showError(form.elements.when, 'Выберите дату и время бронирования.');
+        valid = false;
+      }
+      if (!guests || guests < 1 || guests > 10) {
+        showError(form.elements.guests, 'Количество гостей — от 1 до 10.');
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Отправка…';
+      submitBtn.disabled = true;
+
+      setTimeout(() => {
+        formSection.hidden = true;
+        successSection.hidden = false;
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+        setTimeout(closeModal, 1500);
+      }, 800);
+    });
+  }
+
+  async function buildScene(THREE, canvas) {
+    /* Szene и камера */
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      wrapper.clientWidth / (wrapper.clientHeight || 1),
+      0.1,
+      100
+    );
+    camera.position.set(0, 2.2, 4.6);
+    camera.lookAt(0, 1.1, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    renderer.setClearColor(0x0a0a0a, 0);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    function resize() {
+      camera.aspect = wrapper.clientWidth / (wrapper.clientHeight || 1);
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    /* Источники света */
+    scene.add(new THREE.AmbientLight(0xffffff, 0.2));
+
+    const dirLight = new THREE.DirectionalLight(0xfff1dd, 1.6);
+    dirLight.position.set(6, 12, 8);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 20;
+    dirLight.shadow.camera.left = -6;
+    dirLight.shadow.camera.right = 6;
+    dirLight.shadow.camera.top = 6;
+    dirLight.shadow.camera.bottom = -6;
+    scene.add(dirLight);
+
+    /* Контровой янтарный свет сзади-слева */
+    const rimLight = new THREE.DirectionalLight(0xf5a623, 0.5);
+    rimLight.position.set(-5, 7, -4);
+    scene.add(rimLight);
+
+    /* Тёплый акцентный свет снизу-сбоку */
+    const accentLight = new THREE.PointLight(0xffd7a0, 2.0, 8);
+    accentLight.position.set(1.5, 2.2, 1.2);
+    scene.add(accentLight);
+
+    /* Пол под чашкой */
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.4, metalness: 0.6 })
+    );
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = -0.02;
+    scene.add(plane);
+
+    /* Туман, чтобы дальний край пола растворялся */
+    scene.fog = new THREE.Fog(0x0a0a0a, 6, 14);
+
+    /* Карта окружения для отражений */
+    let envMap = null;
+    try {
+      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      envMap = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmremGenerator.dispose();
+    } catch (err) {
+      console.error('Не удалось загрузить карту окружения:', err);
+    }
+
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+
+    const cupGroup = new THREE.Group();
+    scene.add(cupGroup);
+
+    const loader = new GLTFLoader();
+
+    loader.load('./cup_of_coffee.glb', (gltf) => {
+      const model = gltf.scene;
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((mat) => {
+              if (envMap) {
+                mat.envMap = envMap;
+                mat.envMapIntensity = 1.0;
+                mat.needsUpdate = true;
+              }
+              if (mat.metalness !== undefined && mat.metalness > 0.2) {
+                mat.metalness = 0.15;
+              }
+              if (mat.emissiveIntensity !== undefined) {
+                mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 0, 0.3);
+              } else {
+                mat.emissive = new THREE.Color(0x111111);
+                mat.emissiveIntensity = 0.3;
+              }
+              if (mat.map) {
+                mat.color = new THREE.Color(0xc9b393);
+                mat.roughness = 0.6;
+                mat.metalness = 0.0;
+                mat.emissive = new THREE.Color(0x221100);
+                mat.emissiveIntensity = 0.2;
+                mat.needsUpdate = true;
+              } else {
+                mat.color = new THREE.Color(0xf2e8d5);
+                mat.roughness = 0.5;
+                mat.metalness = 0.0;
+              }
+            });
+          }
+        }
+      });
+      model.rotation.x = 0;
+      model.rotation.z = 0;
+
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const targetHeight = 1.1;
+      model.scale.setScalar(targetHeight / (size.y || 1));
+      const box2 = new THREE.Box3().setFromObject(model);
+      model.position.y -= box2.min.y;
+      const center = new THREE.Vector3();
+      box2.getCenter(center);
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      cupGroup.add(model);
+    }, undefined, (err) => {
+      console.error('GLB не загрузилась:', err);
+      showFallback();
+    });
+
+    /* Мягкая тень под чашкой (диск с радиальным градиентом) */
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const sCtx = shadowCanvas.getContext('2d');
+    const sGrad = sCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    sGrad.addColorStop(0, 'rgba(0, 0, 0, 0.4)');
+    sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    sCtx.fillStyle = sGrad;
+    sCtx.fillRect(0, 0, 128, 128);
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+    const shadowGeo = new THREE.PlaneGeometry(1.2, 1.2);
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.02;
+    scene.add(shadow);
+
+    /* Янтарное пятно-отражение под чашкой */
+    const reflCanvas = document.createElement('canvas');
+    reflCanvas.width = 128;
+    reflCanvas.height = 128;
+    const reflCtx = reflCanvas.getContext('2d');
+    const rGrad = reflCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    rGrad.addColorStop(0, 'rgba(245, 166, 35, 0.25)');
+    rGrad.addColorStop(1, 'rgba(245, 166, 35, 0)');
+    reflCtx.fillStyle = rGrad;
+    reflCtx.fillRect(0, 0, 128, 128);
+    const reflTex = new THREE.CanvasTexture(reflCanvas);
+    const reflGeo = new THREE.PlaneGeometry(1.2, 1.2);
+    const reflMat = new THREE.MeshBasicMaterial({
+      map: reflTex,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const refl = new THREE.Mesh(reflGeo, reflMat);
+    refl.rotation.x = -Math.PI / 2;
+    refl.position.y = 0.01;
+    scene.add(refl);
+
+    /* Пар — 12 плоскостей с радиальным эллипсом (облако, а не столбы) */
+    const steamCanvas = document.createElement('canvas');
+    steamCanvas.width = 128;
+    steamCanvas.height = 128;
+    const stCtx = steamCanvas.getContext('2d');
+    const stGrad = stCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    stGrad.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+    stGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.15)');
+    stGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    stCtx.fillStyle = stGrad;
+    stCtx.fillRect(0, 0, 128, 128);
+    const steamTex = new THREE.CanvasTexture(steamCanvas);
+
+    const steamPlanes = [];
+    const steamCountDesktop = 20;
+    if (!isMobile) {
+      for (let i = 0; i < steamCountDesktop; i++) {
+        const geo = new THREE.PlaneGeometry(0.45, 0.6);
+        const mat = new THREE.MeshBasicMaterial({
+          map: steamTex,
+          transparent: true,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(
+          (Math.random() - 0.5) * 0.1,
+          1.1 + Math.random() * 0.3,
+          (Math.random() - 0.5) * 0.1
+        );
+        mesh.material.opacity = 0.5;
+        scene.add(mesh);
+        steamPlanes.push({
+          mesh,
+          mat,
+          baseX: (Math.random() - 0.5) * 0.1,
+          baseZ: (Math.random() - 0.5) * 0.1,
+          speed: 0.012 + Math.random() * 0.008,
+          life: Math.random() * 6.28
+        });
+      }
+    }
+
+    /* Пар — частицы Points (только на мобильных) */
+    let steamGeo, steamMat, steam, steamCount, speeds, baseX, baseZ;
+    if (isMobile) {
+      steamCount = 6;
+      steamGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(steamCount * 3);
+      speeds = [];
+      baseX = [];
+      baseZ = [];
+      for (let i = 0; i < steamCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 0.35;
+        positions[i * 3 + 1] = 1.62 + Math.random() * 0.6;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 0.35;
+        speeds.push(0.006 + Math.random() * 0.005);
+        baseX.push((Math.random() - 0.5) * 0.35);
+        baseZ.push((Math.random() - 0.5) * 0.35);
+      }
+      steamGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      steamMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.55,
+        sizeAttenuation: true
+      });
+      steam = new THREE.Points(steamGeo, steamMat);
+      scene.add(steam);
+    }
+
+    /* Чipsa-частицы: пылинки в свете вокруг чашки */
+    const dustCount = isMobile ? 20 : 40;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPositions = new Float32Array(dustCount * 3);
+    const dustAngles = [];
+    const dustRadii = [];
+    const dustSpeeds = [];
+    const dustYOffsets = [];
+    for (let i = 0; i < dustCount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 1.5 + Math.random() * 0.5;
+      dustPositions[i * 3] = Math.cos(angle) * radius;
+      dustPositions[i * 3 + 1] = 0.8 + Math.random() * 1.2;
+      dustPositions[i * 3 + 2] = Math.sin(angle) * radius;
+      dustAngles.push(angle);
+      dustRadii.push(radius);
+      dustSpeeds.push(0.002 + Math.random() * 0.004);
+      dustYOffsets.push(Math.random() * Math.PI * 2);
+    }
+    dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xf5a623,
+      size: 0.02,
+      transparent: true,
+      opacity: 0.6,
+      sizeAttenuation: true
+    });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
+
+    /* Вспомогательные функции для панелей. */
+    function easeInOutQuad(x) {
+      return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    }
+
+    function phaseOpacity(t, inS, inE, holdS, holdE, outS, outE) {
+      let v = 0;
+      if (t > inS && t < inE) v = easeInOutQuad((t - inS) / (inE - inS));
+      if (t >= holdS && t <= holdE) v = 1;
+      if (t > outS && t < outE) v = 1 - easeInOutQuad((t - outS) / (outE - outS));
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function applyOverlay(el, t) {
+      const o = phaseOpacity(t, 0.30, 0.40, 0.40, 0.45, 0.45, 0.50);
+      const r = phaseOpacity(t, 0.60, 0.70, 0.70, 0.75, 0.75, 0.80);
+      const c = phaseOpacity(t, 0.86, 0.93, 0.93, 1.00, 1.00, 1.00);
+
+      let value = 0;
+      if (el === overlayMenu) value = o;
+      if (el === overlayReviews) value = r;
+      if (el === overlayContacts) value = c;
+
+      el.style.opacity = String(value);
+      const y = value > 0.01 ? 0 : 40;
+      el.style.transform = `translateX(-50%) translateY(${y}px)`;
+      el.style.pointerEvents = value > 0.01 ? 'auto' : 'none';
+    }
+
+    /* Raycaster — наведение на чашку для RGB-shift. */
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let hoverTarget = 0;
+    let hoverCurrent = 0;
+
+    function onPointerMove(event) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(cupGroup, true);
+      hoverTarget = hits.length ? 1 : 0;
+    }
+    canvas.addEventListener('pointermove', onPointerMove);
+
+    /* Скролл-прогресс: страница 300vh, progress от 0 до 1. */
+    const getScrollProgress = () => {
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      if (maxScroll <= 0) return 0;
+      return Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    };
+
+    /* Позиция камеры для lerp. */
+    const currentCamPos = new THREE.Vector3(0, 2.2, 4.6);
+    const targetCamPos = new THREE.Vector3();
+    const lookTarget = new THREE.Vector3(0, 1.1, 0);
+    const lerpFactor = 0.12;
+
+    let frameId;
+    let lastTime = 0;
+    let smoothT = 0;
+
+    function animate(time = 0) {
+      frameId = requestAnimationFrame(animate);
+
+      const t = getScrollProgress();
+
+      /* Сглаженный прогресс для камеры и объекта — убирает рывки при быстром скролле. */
+      smoothT += (t - smoothT) * (isMobile ? 0.09 : 0.08);
+
+      /* Обновляем HTML-панели по сырому progress, чтобы появлялись точно ко времени скролла. */
+      applyOverlay(overlayMenu, t);
+      applyOverlay(overlayReviews, t);
+      applyOverlay(overlayContacts, t);
+
+      /* Вводный блок hero: виден до t = 0.25, плавно гаснет к t = 0.30. */
+      const heroFade = t < 0.25 ? 1 : Math.max(0, 1 - (t - 0.25) / 0.05);
+      const heroEl = document.getElementById('hero-intro');
+      if (heroEl) {
+        heroEl.style.opacity = String(heroFade);
+        heroEl.style.transform = `translateY(${(1 - heroFade) * 12}px)`;
+        heroEl.style.pointerEvents = heroFade > 0.01 ? 'auto' : 'none';
+      }
+
+      /* Камера по дуге со сглаживанием и easing. */
+      const ease = smoothT < 0.5 ? 4 * Math.pow(smoothT, 3) : 1 - Math.pow(-2 * smoothT + 2, 3) / 2;
+      const angle = ease * Math.PI * 1.5;
+      const radius = 4.6 - 2.5 * Math.sin(ease * Math.PI);
+      const height = 2.2 + 0.4 * Math.sin(ease * Math.PI * 1.5);
+
+      targetCamPos.set(
+        radius * Math.sin(angle),
+        height,
+        radius * Math.cos(angle)
+      );
+
+      /* Lerp, зависящий от времени: стабильно на любом FPS, мягче на мобильных. */
+      const dt = Math.min(0.05, (time - lastTime) / 1000);
+      lastTime = time;
+      let alpha = 1 - Math.pow(1 - lerpFactor, dt * 60);
+      currentCamPos.lerp(targetCamPos, alpha);
+      camera.position.copy(currentCamPos);
+      camera.lookAt(lookTarget);
+
+      /* Чашка вращается и деформируется под сглаженным скроллом. */
+      cupGroup.rotation.y = smoothT * Math.PI * 2;
+      cupGroup.rotation.x = Math.sin(smoothT * Math.PI) * 0.15;
+      cupGroup.rotation.z = Math.cos(smoothT * Math.PI * 1.5) * 0.1;
+
+      /* Пар-плоскости поднимаются и зацикливаются (billboard к камере). */
+      if (!isMobile) {
+        for (let i = 0; i < steamPlanes.length; i++) {
+          const p = steamPlanes[i];
+          p.life += 0.02;
+          p.mesh.position.y += p.speed;
+          p.mesh.position.x = p.baseX + Math.sin(p.life) * 0.03 + Math.sin((time || 0) * 0.001 + i) * 0.002;
+          p.mesh.position.z = p.baseZ + Math.cos(p.life * 0.7) * 0.03;
+          p.mesh.quaternion.copy(camera.quaternion);
+          if (p.mesh.position.y > 2.0) {
+            p.mesh.position.y = 1.1;
+            p.life = 0;
+          }
+          const normY = (p.mesh.position.y - 1.1) / (2.0 - 1.1);
+          p.mat.opacity = 0.35 * Math.max(0, Math.sin(normY * Math.PI));
+        }
+      }
+
+      /* Смещение чашки по X в зависимости от сглаженного progress, чтобы не перекрывать панели. */
+      let targetX = 0;
+      if (smoothT < 0.25) targetX = 0;
+      else if (smoothT >= 0.30 && smoothT < 0.50) targetX = -1.1;
+      else if (smoothT >= 0.60 && smoothT < 0.80) targetX = 1.1;
+      cupGroup.position.x += (targetX - cupGroup.position.x) * 0.12;
+
+      /* Уменьшение масштаба чашки в конце скролла (контакты). */
+      if (t > 0.86) {
+        const clamped = Math.max(0, Math.min(1, (t - 0.86) / 0.14));
+        const smooth = clamped * clamped * (3 - 2 * clamped);
+        cupGroup.scale.setScalar(1 - 0.2 * smooth);
+      } else {
+        cupGroup.scale.setScalar(1);
+      }
+
+      /* Пар-частицы поднимаются и зацикливаются (мобильные). */
+      if (isMobile && steamGeo) {
+        const pos = steamGeo.attributes.position;
+        for (let i = 0; i < steamCount; i++) {
+          const y = pos.getY(i) + speeds[i];
+          if (y > 1.62 + 5.5) {
+            pos.setXYZ(i, baseX[i], 1.62 + Math.random() * 0.6, baseZ[i]);
+          } else {
+            pos.setY(i, y);
+          }
+        }
+        pos.needsUpdate = true;
+      }
+
+      /* Чipsa-частицы: медленное вращение вокруг чашки и покачивание по Y. */
+      const dustPos = dustGeo.attributes.position;
+      for (let i = 0; i < dustCount; i++) {
+        dustAngles[i] += dustSpeeds[i];
+        const r = dustRadii[i];
+        dustPos.setXYZ(i, Math.cos(dustAngles[i]) * r, 0.8 + Math.sin((time || 0) * 0.002 + dustYOffsets[i]) * 0.15 + 0.6, Math.sin(dustAngles[i]) * r);
+      }
+      dustPos.needsUpdate = true;
+
+      /* Смена света в зависимости от progress скролла. */
+      if (t < 0.3) {
+        accentLight.intensity = 1.2;
+      } else if (t < 0.6) {
+        accentLight.intensity = 1.2;
+      } else if (t < 0.8) {
+        accentLight.intensity = 1.2;
+      } else {
+        accentLight.intensity = 1.2;
+      }
+      rimLight.intensity = 0.5;
+      rimLight.color.setHex(t > 0.86 ? 0xffd7a0 : 0xf5a623);
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('scroll', () => {
+      /* Прогресс читается внутри цикла анимации. */
+    }, { passive: true });
+
+    animate();
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>
+
+=== АННОТАЦИИ ===
+
+1. Удален DRACOLoader полностью:
+   - Удален импорт: const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+   - Удален: const dracoLoader = new DRACOLoader();
+   - Удален: dracoLoader.setDecoderPath('./addons/libs/draco/');
+   - Удален: loader.setDRACOLoader(dracoLoader);
+   - Модель грузится через обычный GLTFLoader по './cup_of_coffee.glb'.
+
+2. Мобильные адаптации:
+   - renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2)) — снижено с 2 до 1.5 на мобильных.
+   - dustCount = isMobile ? 20 : 40 — пылинки減少ны с 40 до 20 на мобильных.
+   - steamCount уже был 6 на мобильных (оставлено без изменений).
+   - GLTFLoader импортируется и вызывается на всех устройствах (не обёрнут в if (!isMobile)).
+
+3. GLB-модель: cup_of_coffee.glb (~1.3 MB) в корне проекта, путь './cup_of_coffee.glb'.
+
+4. Остальное (дизайн, шрифты, логотип, панели, скролл, бургер, модалка, importmap) не изменялось.
+
+=== ПРОВЕРКА ===
+
+1. Консоль: не должно быть ошибки "No DRACOLoader instance provided".
+2. Network: cup_of_coffee.glb должен возвращать статус 200.
+3. На мобильных (ширина < 768px): 3D-модель отображается, чашка не перекрывается Hero-блоком, бургер открывается, модалка брони работает.
