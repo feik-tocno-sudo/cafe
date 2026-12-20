@@ -998,135 +998,37 @@
     } catch (err) {
       console.error('Не удалось загрузить карту окружения:', err);
     }
-    /* Процедурная чашка через LatheGeometry — 16 точек профиля, керамика со стенкой и дном */
-    const cupProfile = [
-      new THREE.Vector2(0.55, 0.00), // внешнее дно (толще)
-      new THREE.Vector2(0.52, 0.03),
-      new THREE.Vector2(0.61, 0.10), // лёгкая асимметрия
-      new THREE.Vector2(0.72, 0.45),
-      new THREE.Vector2(0.86, 0.90),
-      new THREE.Vector2(0.94, 1.40),
-      new THREE.Vector2(0.98, 1.52), // внешний верхний край
-      new THREE.Vector2(1.02, 1.56), // скругление наружу (кромка)
-      new THREE.Vector2(0.94, 1.56), // скругление внутрь (кромка)
-      new THREE.Vector2(0.88, 1.50), // внутренний верхний край
-      new THREE.Vector2(0.88, 1.42), // внутренняя стенка вниз
-      new THREE.Vector2(0.80, 1.05),
-      new THREE.Vector2(0.70, 0.70),
-      new THREE.Vector2(0.60, 0.40),
-      new THREE.Vector2(0.52, 0.15), // внутреннее дно глубже (было 0.25)
-      new THREE.Vector2(0.54, 0.08),
-      new THREE.Vector2(0.53, 0.02),
-      new THREE.Vector2(0.55, 0.00)  // замыкание к внешнему дну
-    ];
 
-    const cupGeo = new THREE.LatheGeometry(cupProfile, 32);
-
-    /* Процедурная текстура шероховатости (шум) для MapStandardMaterial. */
-    const roughCanvas = document.createElement('canvas');
-    roughCanvas.width = 256;
-    roughCanvas.height = 256;
-    const rCtx = roughCanvas.getContext('2d');
-    const rImg = rCtx.createImageData(256, 256);
-    for (let i = 0; i < rImg.data.length; i += 4) {
-      const v = 120 + Math.random() * 60;
-      rImg.data[i] = v;
-      rImg.data[i + 1] = v;
-      rImg.data[i + 2] = v;
-      rImg.data[i + 3] = 255;
-    }
-    rCtx.putImageData(rImg, 0, 0);
-    const roughTex = new THREE.CanvasTexture(roughCanvas);
-
-    /* Вертикальный градиент цвета для map (затемнение у дна). */
-    const gradCanvas = document.createElement('canvas');
-    gradCanvas.width = 2;
-    gradCanvas.height = 256;
-    const gCtx = gradCanvas.getContext('2d');
-    const gGrad = gCtx.createLinearGradient(0, 256, 0, 0);
-    gGrad.addColorStop(0, '#f2e8d5'); // низ — светлее
-    gGrad.addColorStop(1, '#e8dcc5'); // верх — чуть темнее
-    gCtx.fillStyle = gGrad;
-    gCtx.fillRect(0, 0, 2, 256);
-    const gradTex = new THREE.CanvasTexture(gradCanvas);
-
-    /* Единый материал для всех устройств: MeshStandardMaterial с envMap. */
-    const cupMaterial = new THREE.MeshStandardMaterial({
-      map: gradTex,
-      roughness: 0.45,
-      roughnessMap: roughTex,
-      metalness: 0.0,
-      emissive: 0x1a0d00,
-      emissiveIntensity: 0.15,
-      envMap: envMap,
-      envMapIntensity: 0.8
-    });
-
-    const cup = new THREE.Mesh(cupGeo, cupMaterial);
-    cup.castShadow = true;
-    cup.position.y = 0;
-
-    /* Ручка чашки — одна цельная дуга торуса, примыкающая к стенке корпуса. */
-    const handle = new THREE.Mesh(
-      new THREE.TorusGeometry(0.32, 0.065, 16, 32, Math.PI * 1.05),
-      cupMaterial
-    );
-    handle.position.set(0.86, 0.82, 0);
-    handle.rotation.z = -Math.PI / 2;
-
-    /* Жидкость внутри чашки — поверхность с мениском. */
-    const liquidGeo = new THREE.CircleGeometry(0.86, 32);
-    const liquidPos = liquidGeo.attributes.position;
-    for (let i = 0; i < liquidPos.count; i++) {
-      const x = liquidPos.getX(i);
-      const z = liquidPos.getZ(i);
-      const dist = Math.sqrt(x * x + z * z);
-      const meniscus = 0.02 * Math.cos((dist / 0.86) * Math.PI);
-      liquidPos.setY(i, meniscus);
-    }
-    liquidGeo.computeVertexNormals();
-    const liquid = new THREE.Mesh(
-      liquidGeo,
-      new THREE.MeshStandardMaterial({
-        color: 0x3a1f0a,
-        roughness: 0.05,
-        metalness: 0.0,
-        envMap: envMap,
-        envMapIntensity: 1.0
-      })
-    );
-    liquid.rotation.x = -Math.PI / 2;
-    liquid.position.y = 1.42;
-
-    /* Тонкий слой крема поверх кофе. */
-    const creamGeo = new THREE.CircleGeometry(0.84, 32);
-    const cream = new THREE.Mesh(
-      creamGeo,
-      new THREE.MeshStandardMaterial({
-        color: 0x8b5a2b,
-        roughness: 0.6,
-        metalness: 0.0,
-        transparent: true,
-        opacity: 0.4
-      })
-    );
-    cream.rotation.x = -Math.PI / 2;
-    cream.position.y = 1.43;
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 
     const cupGroup = new THREE.Group();
-    cupGroup.add(cup);
-    cupGroup.add(handle);
-    cupGroup.add(liquid);
-    cupGroup.add(cream);
-
-    /* Соединитель между корпусом и ручкой (закрывает зазор по X на высоте 0.82). */
-    const handleConnector = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 0.15),
-      cupMaterial
-    );
-    handleConnector.position.set(0.85, 0.82, 0);
-    cupGroup.add(handleConnector);
     scene.add(cupGroup);
+
+    const loader = new GLTFLoader();
+    loader.load('./cup_of_coffee.glb', (gltf) => {
+      const model = gltf.scene;
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const targetHeight = 1.6;
+      model.scale.setScalar(targetHeight / (size.y || 1));
+      const box2 = new THREE.Box3().setFromObject(model);
+      model.position.y -= box2.min.y;
+      const center = new THREE.Vector3();
+      box2.getCenter(center);
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      cupGroup.add(model);
+    }, undefined, (err) => {
+      console.error('GLB не загрузилась:', err);
+      showFallback();
+    });
 
     /* Мягкая тень под чашкой (диск с радиальным градиентом) */
     const shadowCanvas = document.createElement('canvas');
@@ -1469,19 +1371,6 @@
   init();
 })();
 </script>
-
-</body>
-</html>
-
-=== АННОТАЦИИ ===
-
-1. Поле «Дата и время» в модалке брони: `<div class="form">` заменено на `<div class="form-group">`, чтобы поле получило одинаковые стили с остальными полями формы (рамка, фон, отступы, focus-состояние).
-
-2. Комментарий в `cupProfile`: «légère асимметрия» заменено на «лёгкая асимметрия».
-
-3. В `@media (max-width: 767px)` для `.hero-intro`: `justify-content: flex-end` заменено на `justify-content: flex-start`, убран `padding-bottom: 140px`, оставлен только `padding-top: 70px`. Блок теперь прижат к верхнему краю и не перекрывает чашку по центру.
-
-Остальное (сцена, камера, чашка, ручка, пар, пылинки, свет, панели, бургер, модалка, importmap) не трогалось.```
 
 </body>
 </html>
