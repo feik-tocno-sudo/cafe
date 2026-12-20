@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Облако — 3D сцена чашки кофе</title>
-<meta name="description" content="Интерактивная 3D-сцена чашки кофе, управляемая скроллом. Меню, отзывы и контакты кафе «Облако».">
-<meta name="theme-color" content="#0a0a0a">
+<title>Облако — крафтовая кофейня</title>
+<meta name="description" content="Крафтовая кофейня «Облако». Уют, кофе и выпечка в центре Москвы.">
+<meta name="theme-color" content="#0f0c09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
@@ -16,16 +19,18 @@
 </script>
 <style>
   :root {
-    --bg: #120e0a;
-    --panel: rgba(28, 22, 17, 0.88);
-    --accent: #f5a623;
-    --accent-hover: #d98612;
-    --text: #ffffff;
-    --muted: #b8a894;
-    --line: #3a2e22;
+    --bg: #0f0c09;
+    --panel: #16110d;
+    --line: #2a2118;
+    --accent: #e0a340;
+    --accent-hover: #d9b37f;
+    --text: #f2ede6;
+    --muted: #9c8f7e;
   }
 
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -39,7 +44,8 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-weight: 400;
     line-height: 1.5;
     height: 300vh;
     width: 100%;
@@ -47,15 +53,25 @@
     overflow-y: auto;
   }
 
-  a { color: inherit; text-decoration: none; }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1,
+  h2,
+  .logo-text {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
 
   /* ===== Шапка ===== */
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(10, 10, 10, 0.6);
-    backdrop-filter: blur(8px);
+    background: rgba(15, 12, 9, 0.85);
     border-bottom: 1px solid var(--line);
   }
 
@@ -70,10 +86,28 @@
   }
 
   .logo {
-    font-size: 1.5rem;
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  .logo svg {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+
+  .logo-text {
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
   }
 
   .nav {
@@ -86,9 +120,12 @@
     font-size: 0.95rem;
     color: var(--muted);
     transition: color 0.2s ease;
+    font-family: "Inter", sans-serif;
   }
 
-  .nav a:hover { color: var(--text); }
+  .nav a:hover {
+    color: var(--text);
+  }
 
   .actions {
     display: flex;
@@ -96,49 +133,52 @@
     gap: 12px;
   }
 
-  /* ===== Кнопки ===== */
+  /* ===== Кнопки — плоские, без градиентов и теней ===== */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding: 12px 24px;
-    border-radius: 999px;
+    padding: 10px 20px;
+    border-radius: 6px;
     border: none;
-    font-size: 1rem;
-    font-weight: 700;
-    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-family: "Inter", sans-serif;
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   }
 
-  .btn:active { transform: scale(0.97); }
-
-  .btn-accent {
-    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-    color: #000000;
-    box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
+  .btn:active {
+    transform: scale(0.97);
   }
 
-  .btn-accent:hover {
-    background: linear-gradient(135deg, var(--accent-hover), var(--accent));
-    box-shadow: 0 6px 16px rgba(245, 166, 35, 0.45);
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
   }
 
-  .btn-ghost {
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
     background: transparent;
     color: var(--text);
     border: 1px solid var(--line);
   }
 
-  .btn-ghost:hover { border-color: var(--accent); }
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 
   .btn-block {
     width: 100%;
     min-height: 48px;
     background: var(--accent);
-    color: #000000;
-    font-weight: 800;
+    color: var(--bg);
+    font-weight: 700;
   }
 
   .btn-block:disabled {
@@ -150,12 +190,12 @@
   .burger {
     display: none;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     background: none;
     border: none;
     cursor: pointer;
-    width: 32px;
-    height: 24px;
+    width: 28px;
+    height: 20px;
     padding: 0;
   }
 
@@ -163,19 +203,23 @@
     display: block;
     height: 2px;
     background: var(--text);
-    border-radius: 2px;
+    border-radius: 1px;
     transition: transform 0.2s ease, opacity 0.2s ease;
   }
 
   @media (max-width: 767px) {
-    .nav { display: none; }
-    .burger { display: flex; }
+    .nav {
+      display: none;
+    }
+    .burger {
+      display: flex;
+    }
     #nav {
       position: absolute;
       top: 100%;
       left: 0;
       right: 0;
-      background: #0a0a0a;
+      background: #0f0c09;
       border-bottom: 1px solid var(--line);
       display: none;
       flex-direction: column;
@@ -183,17 +227,13 @@
       padding: 18px 20px;
       align-items: flex-start;
     }
-    #nav.open { display: flex; }
-    #nav a { font-size: 1.15rem; color: var(--text); }
-  }
-
-  @media (max-width: 767px) {
-    .hero-intro {
-      justify-content: flex-start;
-      padding-top: 70px;
+    #nav.open {
+      display: flex;
     }
-    .hero-intro h1 { font-size: 1.5rem; }
-    .hero-intro p { font-size: 0.95rem; }
+    #nav a {
+      font-size: 1.15rem;
+      color: var(--text);
+    }
   }
 
   /* == Герой-сцены с CSS-свечением == */
@@ -203,7 +243,7 @@
     width: 100%;
     height: 100vh;
     z-index: 1;
-    background: radial-gradient(circle at 50% 40%, rgba(245, 166, 35, 0.16), transparent 55%), radial-gradient(circle at 20% 80%, rgba(180, 110, 50, 0.12), transparent 50%), #0e0b08;
+    background: radial-gradient(circle at 50% 40%, rgba(224, 163, 64, 0.12), transparent 55%), #0a0a0a;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -217,36 +257,52 @@
     display: block;
   }
 
-  /* Вводный блок поверх сцены: сразу ясно, что это кофейня «Облако» */
+  /* Вводный блок поверх сцены — текст слева на десктопе */
   .hero-intro {
     position: absolute;
     inset: 0;
     z-index: 40;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    text-align: center;
-    padding: 90px 20px 0;
+    padding: 110px 8vw 0;
     pointer-events: none;
+    text-align: left;
   }
 
   .hero-intro h1 {
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    margin-bottom: 8px;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
     color: var(--text);
+    max-width: 420px;
   }
 
   .hero-intro p {
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--muted);
-    margin-bottom: 16px;
+    margin-bottom: 24px;
+    max-width: 420px;
   }
 
   .hero-intro .btn {
     pointer-events: auto;
+  }
+
+  @media (max-width: 767px) {
+    .hero-intro {
+      padding: 90px 20px 0;
+      align-items: center;
+      text-align: center;
+    }
+    .hero-intro h1 {
+      font-size: 1.6rem;
+      max-width: none;
+    }
+    .hero-intro p {
+      font-size: 0.95rem;
+      max-width: none;
+    }
   }
 
   /* ===== CSS-чашка — fallback ===== */
@@ -263,14 +319,15 @@
     pointer-events: none;
   }
 
-  .cup-fallback.visible { display: flex; }
+  .cup-fallback.visible {
+    display: flex;
+  }
 
   .cup-css {
     width: 92px;
     height: 124px;
-    background: linear-gradient(135deg, #f5a623, #c97d10);
-    border-radius: 42px 42px 13px 13px;
-    box-shadow: 0 0 48px rgba(245, 166, 35, 0.45);
+    background: var(--accent);
+    border-radius: 8px 8px 4px 4px;
     position: relative;
   }
 
@@ -278,8 +335,8 @@
     content: '';
     position: absolute;
     inset: 7px;
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), transparent 60%);
-    border-radius: 35px;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), transparent 60%);
+    border-radius: 6px 6px 2px 2px;
     pointer-events: none;
   }
 
@@ -311,16 +368,26 @@
   }
 
   @keyframes steam-rise {
-    0% { transform: translateY(0) scale(1); opacity: 0; }
-    45% { opacity: 0.75; }
-    100% { transform: translateY(-44px) scale(1.5); opacity: 0; }
+    0% {
+      transform: translateY(0) scale(1);
+      opacity: 0;
+    }
+    45% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translateY(-44px) scale(1.5);
+      opacity: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .steam-css span { animation: none; }
+    .steam-css span {
+      animation: none;
+    }
   }
 
-  /* ===== HTML-панели поверх сцены ===== */
+  /* ===== HTML-панели поверх сцены — без шума и поворотов ===== */
   .overlay-panel {
     position: fixed;
     left: 50%;
@@ -335,47 +402,46 @@
 
   .panel-card {
     background: var(--panel);
-    backdrop-filter: blur(12px);
     border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 28px 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    border-radius: 8px;
+    padding: 32px 28px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .section-badge {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: "Inter", sans-serif;
+    margin-bottom: 6px;
   }
 
   .overlay-panel h2 {
-    font-size: 1.6rem;
-    font-weight: 800;
-    margin-bottom: 18px;
-    letter-spacing: -0.01em;
-    text-align: center;
-    position: relative;
-  }
-
-  .overlay-panel h2::after {
-    content: '';
-    position: absolute;
-    bottom: -12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 26px;
-    height: 2px;
-    background: var(--accent);
-    border-radius: 2px;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0 0 24px;
+    letter-spacing: -0.02em;
+    text-align: left;
+    color: var(--text);
   }
 
   /* Меню */
   .menu-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 0;
   }
 
   .menu-item {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: baseline;
     gap: 16px;
-    padding-bottom: 10px;
+    padding: 14px 0;
     border-bottom: 1px solid var(--line);
   }
 
@@ -384,113 +450,143 @@
     padding-bottom: 0;
   }
 
+  .menu-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+
   .menu-item .name {
-    font-size: 1.05rem;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.2rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
   }
 
   .menu-item .desc {
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     color: var(--muted);
   }
 
   .menu-item .price {
-    font-size: 1.25rem;
-    font-weight: 900;
-    color: var(--accent);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
     white-space: nowrap;
-    padding: 2px 8px;
-    border-radius: 8px;
-    background: rgba(245, 166, 35, 0.12);
+    display: flex;
+    align-items: baseline;
   }
 
-  /* Отзывы */
+  .menu-item .price .currency {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-left: 2px;
+    margin-bottom: 2px;
+  }
+
+  /* Отзывы — без поворотов, одинаковая ширина */
   .review-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
   }
 
   .review-card {
-    font-size: 0.98rem;
+    font-size: 1rem;
     color: var(--muted);
-    line-height: 1.6;
-    padding: 16px;
-    background: #0a0a0a;
+    line-height: 1.7;
+    padding: 20px 24px;
+    background: #0f0c09;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 8px;
   }
 
   .review-card p {
+    font-family: "Cormorant Garamond", serif;
+    font-style: italic;
+    font-size: 1.1rem;
     color: var(--text);
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   .review-card .author {
-    font-weight: 800;
-    color: var(--accent);
-    font-size: 0.95rem;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: "Inter", sans-serif;
   }
 
-  .review-card .author::before {
-    content: '';
-    width: 9px;
-    height: 9px;
-    background: var(--accent);
-    border-radius: 50%;
-  }
-
-  /* Контакты */
+  /* Контакты — две колонки */
   .contacts-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-top: 10px;
   }
 
-  .contact-item {
+  .contact-col {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
+  }
+
+  .contact-phone {
+    text-align: right;
+    justify-content: flex-end;
+    align-items: flex-end;
   }
 
   .contact-item .label {
-    font-size: 0.85rem;
-    color: var(--muted);
+    font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    font-family: "Inter", sans-serif;
   }
 
   .contact-item .value {
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--text);
   }
 
   .contact-item .value a {
-    color: var(--accent);
+    color: var(--text);
   }
 
-  .contact-item .value a:hover { text-decoration: underline; }
+  .contact-item .value a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .contacts-list {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .contact-phone {
+      text-align: left;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+  }
 
   /* ===== Модальное окно брони ===== */
   .modal::backdrop {
     background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(4px);
   }
 
   .modal {
     border: none;
-    border-radius: 18px;
+    border-radius: 8px;
     padding: 0;
     max-width: 460px;
     width: 92%;
     max-height: 90vh;
     overflow: auto;
     background: var(--panel);
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   }
 
   .modal-content {
@@ -507,7 +603,7 @@
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     line-height: 1;
     cursor: pointer;
     padding: 4px;
@@ -516,9 +612,11 @@
   }
 
   .modal h2 {
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 1.8rem;
+    font-weight: 700;
     margin-bottom: 2px;
+    letter-spacing: -0.02em;
   }
 
   .modal p.subtitle {
@@ -536,16 +634,17 @@
   .form-group label {
     font-size: 0.9rem;
     color: var(--muted);
+    font-family: "Inter", sans-serif;
   }
 
   .form-group input {
     background: #0a0a0a;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 6px;
     color: var(--text);
     padding: 10px 14px;
     font-size: 1rem;
-    font-family: inherit;
+    font-family: "Inter", sans-serif;
     min-height: 44px;
   }
 
@@ -554,7 +653,9 @@
     border-color: var(--accent);
   }
 
-  .form-group input.invalid { border-color: #ff6b6b; }
+  .form-group input.invalid {
+    border-color: var(--accent);
+  }
 
   .error {
     color: #ff6b6b;
@@ -574,15 +675,26 @@
     padding: 16px 20px;
     text-align: center;
     color: var(--muted);
-    font-size: 0.9rem;
-    background: rgba(10, 10, 10, 0.6);
-    backdrop-filter: blur(4px);
+    font-size: 0.85rem;
+    font-family: "Inter", sans-serif;
+    background: rgba(15, 12, 9, 0.85);
   }
 
   @media (max-width: 479px) {
-    .overlay-panel { bottom: 50px; width: 94%; }
-    .panel-card { padding: 22px 18px; }
-    .modal { width: 94%; margin: 12px; }
+    .overlay-panel {
+      bottom: 50px;
+      width: 94%;
+    }
+    .panel-card {
+      padding: 22px 18px;
+    }
+    .modal {
+      width: 94%;
+      margin: 12px;
+    }
+    .hero-intro {
+      padding: 70px 20px 0;
+    }
   }
 </style>
 </head>
@@ -590,14 +702,21 @@
 
 <header class="header" id="header">
   <div class="header-inner">
-    <div class="logo" aria-label="Логотип кафе Облако">ОБЛАКО</div>
+    <a class="logo" href="#" aria-label="Логотип кафе Облако">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 14 C8 10 12 7 18 7 C24 7 26 10 26 14" stroke="#e0a340" stroke-width="2" stroke-linecap="round"/>
+        <line x1="18" y1="7" x2="18" y2="4" stroke="#e0a340" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span class="logo-text">облако</span>
+      <span class="logo-sub">coffee & bakery</span>
+    </a>
     <nav class="nav" id="nav">
       <a href="#" data-scroll="0.35">Меню</a>
       <a href="#" data-scroll="0.70">Отзывы</a>
       <a href="#" data-scroll="0.95">Контакты</a>
     </nav>
     <div class="actions">
-      <button class="btn btn-accent" data-booking>Забронировать</button>
+      <button class="btn btn-secondary" data-booking>Забронировать</button>
       <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -611,7 +730,7 @@
     <h1>Кафе «Облако»</h1>
     <p>Кофе как облако · Москва</p>
     <div class="hero-actions" style="display:flex;gap:12px;margin-top:14px;">
-      <button class="btn btn-accent" data-scroll="0.35">Смотреть меню</button>
+      <button class="btn btn-primary" data-scroll="0.35">Смотреть меню</button>
     </div>
   </div>
   <div class="cup-fallback" id="cup-fallback">
@@ -625,49 +744,50 @@
 <!-- HTML-панели, появляются поверх 3D-сцены по ходу скролла -->
 <div class="overlay-panel" id="overlay-menu">
   <div class="panel-card">
+    <div class="section-badge">01 / меню</div>
     <h2>Меню</h2>
     <div class="menu-list">
       <div class="menu-item">
-        <div>
+        <div class="menu-info">
           <div class="name">Эспрессо</div>
           <div class="desc">Крепкий, насыщенный, классический.</div>
         </div>
-        <div class="price">180 ₽</div>
+        <div class="price"><span>180</span><span class="currency">₽</span></div>
       </div>
       <div class="menu-item">
-        <div>
+        <div class="menu-info">
           <div class="name">Американо</div>
           <div class="desc">Мягкий эспрессо с горячей водой.</div>
         </div>
-        <div class="price">200 ₽</div>
+        <div class="price"><span>200</span><span class="currency">₽</span></div>
       </div>
       <div class="menu-item">
-        <div>
+        <div class="menu-info">
           <div class="name">Капучино</div>
           <div class="desc">Эспрессо с густой молочной пеной.</div>
         </div>
-        <div class="price">240 ₽</div>
+        <div class="price"><span>240</span><span class="currency">₽</span></div>
       </div>
       <div class="menu-item">
-        <div>
+        <div class="menu-info">
           <div class="name">Латте</div>
           <div class="desc">Нежный молочный кофе с лёгкой пенкой.</div>
         </div>
-        <div class="price">260 ₽</div>
+        <div class="price"><span>260</span><span class="currency">₽</span></div>
       </div>
       <div class="menu-item">
-        <div>
+        <div class="menu-info">
           <div class="name">Раф</div>
           <div class="desc">Сливочный коктейльный кофе.</div>
         </div>
-        <div class="price">280 ₽</div>
+        <div class="price"><span>280</span><span class="currency">₽</span></div>
       </div>
       <div class="menu-item">
-        <div>
+        <div class="menu-info">
           <div class="name">Матча</div>
           <div class="desc">Зелёный чай с тёплым молоком.</div>
         </div>
-        <div class="price">260 ₽</div>
+        <div class="price"><span>260</span><span class="currency">₽</span></div>
       </div>
     </div>
   </div>
@@ -675,6 +795,7 @@
 
 <div class="overlay-panel" id="overlay-reviews">
   <div class="panel-card">
+    <div class="section-badge">02 / отзывы</div>
     <h2>Отзывы</h2>
     <div class="review-list">
       <div class="review-card">
@@ -695,19 +816,24 @@
 
 <div class="overlay-panel" id="overlay-contacts">
   <div class="panel-card">
+    <div class="section-badge">03 / контакты</div>
     <h2>Контакты</h2>
     <div class="contacts-list">
-      <div class="contact-item">
-        <span class="label">Телефон</span>
-        <span class="value"><a href="tel:+74951234567">+7 495 123-45-67</a></span>
+      <div class="contact-col">
+        <div class="contact-item">
+          <span class="label">Адрес</span>
+          <span class="value">Москва, улица Зерновая, 5</span>
+        </div>
+        <div class="contact-item">
+          <span class="label">Часы работы</span>
+          <span class="value">Ежедневно 8:00 — 22:00</span>
+        </div>
       </div>
-      <div class="contact-item">
-        <span class="label">Адрес</span>
-        <span class="value">Москва, улица Зерновая, 5</span>
-      </div>
-      <div class="contact-item">
-        <span class="label">Часы работы</span>
-        <span class="value">Ежедневно 8:00 — 22:00</span>
+      <div class="contact-col contact-phone">
+        <div class="contact-item">
+          <span class="label">Телефон</span>
+          <span class="value"><a href="tel:+74951234567">+7 495 123-45-67</a></span>
+        </div>
       </div>
     </div>
   </div>
@@ -740,7 +866,7 @@
           <label for="booking-guests">Количество гостей</label>
           <input type="number" id="booking-guests" name="guests" min="1" max="10" value="2" required>
         </div>
-        <button type="submit" class="btn btn-accent btn-block">Забронировать</button>
+        <button type="submit" class="btn btn-primary btn-block">Забронировать</button>
       </form>
     </div>
     <div id="booking-success" hidden>
@@ -1408,3 +1534,27 @@
 
 </body>
 </html>
+
+=== АННОТАЦИИ ===
+
+1. Логотип: заменён текстовый логотип на inline SVG (дуга облака + линия пара, stroke #e0a340, 28×28, без заливки) с текстом «облако» (Cormorant Garamond) и подписью «coffee & bakery» мелко.
+
+2. Шрифты: подключены Google Fonts — Inter (400/500/700) и Cormorant Garamond (600/700). body использует Inter, h1/h2/.logo — Cormorant Garamond 600/700 с трекингом -0.02em. Убраны font-weight 900 у заголовков.
+
+3. Цвета: bg #0f0c09, панели #16110d, линии #2a2118, текст #f2ede6, muted #9c8f7e, акцент #e0a340. Убраны градиенты на кнопках — flat-цвет с тонкой рамкой.
+
+4. Шапка: кнопка «Забронировать» — неяркая (btn-secondary, рамка #2a2118, без тени/градиента).
+
+5. Hero-блок: на десктопе текст прижат к левому краю (padding 110px 8vw, max-width 420px), чашка остаётся по центру/справа сцены. На мобильных — текст по центру сверху.
+
+6. Панели: фон #16110d, граница 1px #2a2118, скругление 8px, мягкая тень. Без шума, без поворотов. Заголовки выровнены по левому краю, добавлен .section-badge («01 / меню» и т.д.) мелко над h2.
+
+7. Меню: без плашек «хит/новинка» и точек. Название — Cormorant Garamond 1.2rem, описание — Inter 0.85rem muted. Цена — крупная цифра + маленький ₽, выровнена вправо. Разделитель — тонкая линия #2a2118.
+
+8. Отзывы: три одинаковые карточки без поворотов и разной ширины. Цитата — Cormorant Garamond italic 1.1rem, автор — Inter 0.8rem muted. Без точек перед автором.
+
+9. Контакты: две колонки — слева адрес и часы, справа телефон крупно. На мобильных — одна колонка.
+
+10. Кнопки: flat, без градиента и тени. Основная — фон #e0a340, текст #0f0c09. Вторичная — рамка 1px #2a2118, текст #f2ede6.
+
+3D-сцену, камеру, скролл, логику панелей, бургер, модалку и importmap не трогал. Скрипт оставлен без изменений.
