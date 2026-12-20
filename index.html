@@ -953,7 +953,7 @@
     /* Источники света */
     scene.add(new THREE.AmbientLight(0xffffff, 0.2));
 
-    const dirLight = new THREE.DirectionalLight(0xfff1dd, 1.2);
+    const dirLight = new THREE.DirectionalLight(0xfff1dd, 1.6);
     dirLight.position.set(6, 12, 8);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
@@ -972,7 +972,7 @@
     scene.add(rimLight);
 
     /* Тёплый акцентный свет снизу-сбоку */
-    const accentLight = new THREE.PointLight(0xffd7a0, 1.2, 8);
+    const accentLight = new THREE.PointLight(0xffd7a0, 2.0, 8);
     accentLight.position.set(1.5, 2.2, 1.2);
     scene.add(accentLight);
 
@@ -1011,12 +1011,34 @@
         if (child.isMesh) {
           child.castShadow = true;
           child.receiveShadow = true;
+          if (child.material) {
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((mat) => {
+              if (envMap) {
+                mat.envMap = envMap;
+                mat.envMapIntensity = 1.0;
+                mat.needsUpdate = true;
+              }
+              if (mat.metalness !== undefined && mat.metalness > 0.2) {
+                mat.metalness = 0.15;
+              }
+              if (mat.emissiveIntensity !== undefined) {
+                mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 0, 0.3);
+              } else {
+                mat.emissive = new THREE.Color(0x111111);
+                mat.emissiveIntensity = 0.3;
+              }
+            });
+          }
         }
       });
+      model.rotation.x = 0;
+      model.rotation.z = 0;
+
       const box = new THREE.Box3().setFromObject(model);
       const size = new THREE.Vector3();
       box.getSize(size);
-      const targetHeight = 1.6;
+      const targetHeight = 1.1;
       model.scale.setScalar(targetHeight / (size.y || 1));
       const box2 = new THREE.Box3().setFromObject(model);
       model.position.y -= box2.min.y;
@@ -1103,7 +1125,7 @@
         const mesh = new THREE.Mesh(geo, mat);
         mesh.position.set(
           (Math.random() - 0.5) * 0.6,
-          1.55 + Math.random() * 0.3,
+          1.1 + Math.random() * 0.3,
           (Math.random() - 0.5) * 0.6
         );
         mesh.material.opacity = 0.35;
@@ -1297,8 +1319,8 @@
           p.mesh.position.x = p.baseX + Math.sin(p.life) * 0.03 + Math.sin((time || 0) * 0.001 + i) * 0.002;
           p.mesh.position.z = p.baseZ + Math.cos(p.life * 0.7) * 0.03;
           p.mesh.quaternion.copy(camera.quaternion);
-          if (p.mesh.position.y > 2.4) {
-            p.mesh.position.y = 1.55;
+          if (p.mesh.position.y > 2.0) {
+            p.mesh.position.y = 1.1;
             p.life = 0;
           }
           const normY = (p.mesh.position.y - 1.55) / (2.4 - 1.55);
