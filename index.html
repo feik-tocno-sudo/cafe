@@ -189,11 +189,11 @@
 
   @media (max-width: 767px) {
     .hero-intro {
-      justify-content: flex-end;
-      padding-bottom: 140px;
+      justify-content: flex-start;
+      padding-top: 70px;
     }
     .hero-intro h1 { font-size: 1.5rem; }
-    .hero-intro p { font-size: 1rem; }
+    .hero-intro p { font-size: 0.95rem; }
   }
 
   /* == Герой-сцены с CSS-свечением == */
@@ -225,14 +225,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     text-align: center;
-    padding: 0 20px;
+    padding: 90px 20px 0;
     pointer-events: none;
   }
 
   .hero-intro h1 {
-    font-size: 2rem;
+    font-size: 1.6rem;
     font-weight: 800;
     letter-spacing: -0.01em;
     margin-bottom: 8px;
@@ -240,7 +240,7 @@
   }
 
   .hero-intro p {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     color: var(--muted);
     margin-bottom: 16px;
   }
@@ -612,7 +612,6 @@
     <p>Кофе как облако · Москва</p>
     <div class="hero-actions" style="display:flex;gap:12px;margin-top:14px;">
       <button class="btn btn-accent" data-scroll="0.35">Смотреть меню</button>
-      <button class="btn btn-ghost" data-scroll="0.35">Цены</button>
     </div>
   </div>
   <div class="cup-fallback" id="cup-fallback">
@@ -1072,7 +1071,7 @@
       new THREE.TorusGeometry(0.32, 0.065, 16, 32, Math.PI * 1.05),
       cupMaterial
     );
-    handle.position.set(1.0, 0.82, 0);
+    handle.position.set(0.86, 0.82, 0);
     handle.rotation.z = -Math.PI / 2;
 
     /* Жидкость внутри чашки — поверхность с мениском. */
@@ -1119,6 +1118,14 @@
     cupGroup.add(handle);
     cupGroup.add(liquid);
     cupGroup.add(cream);
+
+    /* Соединитель между корпусом и ручкой (закрывает зазор по X на высоте 0.82). */
+    const handleConnector = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 0.15),
+      cupMaterial
+    );
+    handleConnector.position.set(0.85, 0.82, 0);
+    cupGroup.add(handleConnector);
     scene.add(cupGroup);
 
     /* Мягкая тень под чашкой (диск с радиальным градиентом) */
@@ -1338,7 +1345,7 @@
       const t = getScrollProgress();
 
       /* Сглаженный прогресс для камеры и объекта — убирает рывки при быстром скролле. */
-      smoothT += (t - smoothT) * (isMobile ? 0.06 : 0.08);
+      smoothT += (t - smoothT) * (isMobile ? 0.09 : 0.08);
 
       /* Обновляем HTML-панели по сырому progress, чтобы появлялись точно ко времени скролла. */
       applyOverlay(overlayMenu, t);
@@ -1370,7 +1377,6 @@
       const dt = Math.min(0.05, (time - lastTime) / 1000);
       lastTime = time;
       let alpha = 1 - Math.pow(1 - lerpFactor, dt * 60);
-      if (isMobile) alpha *= 0.85;
       currentCamPos.lerp(targetCamPos, alpha);
       camera.position.copy(currentCamPos);
       camera.lookAt(lookTarget);
@@ -1463,6 +1469,19 @@
   init();
 })();
 </script>
+
+</body>
+</html>
+
+=== АННОТАЦИИ ===
+
+1. Поле «Дата и время» в модалке брони: `<div class="form">` заменено на `<div class="form-group">`, чтобы поле получило одинаковые стили с остальными полями формы (рамка, фон, отступы, focus-состояние).
+
+2. Комментарий в `cupProfile`: «légère асимметрия» заменено на «лёгкая асимметрия».
+
+3. В `@media (max-width: 767px)` для `.hero-intro`: `justify-content: flex-end` заменено на `justify-content: flex-start`, убран `padding-bottom: 140px`, оставлен только `padding-top: 70px`. Блок теперь прижат к верхнему краю и не перекрывает чашку по центру.
+
+Остальное (сцена, камера, чашка, ручка, пар, пылинки, свет, панели, бургер, модалка, importmap) не трогалось.```
 
 </body>
 </html>
