@@ -1028,6 +1028,13 @@
                 mat.emissive = new THREE.Color(0x111111);
                 mat.emissiveIntensity = 0.3;
               }
+              if (mat.map) {
+                mat.color.multiplyScalar(1.1);
+              } else {
+                mat.color = new THREE.Color(0xf2e8d5);
+                mat.roughness = 0.5;
+                mat.metalness = 0.0;
+              }
             });
           }
         }
@@ -1112,7 +1119,7 @@
     const steamTex = new THREE.CanvasTexture(steamCanvas);
 
     const steamPlanes = [];
-    const steamCountDesktop = 12;
+    const steamCountDesktop = 16;
     if (!isMobile) {
       for (let i = 0; i < steamCountDesktop; i++) {
         const geo = new THREE.PlaneGeometry(0.35, 0.45);
@@ -1124,11 +1131,11 @@
         });
         const mesh = new THREE.Mesh(geo, mat);
         mesh.position.set(
-          (Math.random() - 0.5) * 0.6,
+          (Math.random() - 0.5) * 0.25,
           1.1 + Math.random() * 0.3,
           (Math.random() - 0.5) * 0.6
         );
-        mesh.material.opacity = 0.35;
+        mesh.material.opacity = 0.5;
         scene.add(mesh);
         steamPlanes.push({
           mesh,
